@@ -17,13 +17,13 @@ import 'common.dart';
 /// The EPA's own colours for each AQI category, so the card reads the same as
 /// every other air quality display the user has seen.
 Color bandColor(AirBand band) => switch (band) {
-      AirBand.good => AppColors.greenBright,
-      AirBand.moderate => const Color(0xFFD9A400),
-      AirBand.sensitive => const Color(0xFFE8833A),
-      AirBand.unhealthy => AppColors.danger,
-      AirBand.veryUnhealthy => const Color(0xFF8E44AD),
-      AirBand.hazardous => const Color(0xFF7E0023),
-    };
+  AirBand.good => AppColors.greenBright,
+  AirBand.moderate => const Color(0xFFD9A400),
+  AirBand.sensitive => const Color(0xFFE8833A),
+  AirBand.unhealthy => AppColors.danger,
+  AirBand.veryUnhealthy => const Color(0xFF8E44AD),
+  AirBand.hazardous => const Color(0xFF7E0023),
+};
 
 /// Live air quality and CO\u2082 for where the user is.
 ///
@@ -136,7 +136,11 @@ class _Unavailable extends StatelessWidget {
     return DharaCard(
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, size: 22, color: AppColors.inkFaint),
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 22,
+            color: AppColors.inkFaint,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -180,9 +184,17 @@ class _Reading extends StatelessWidget {
           unit: 'ppm',
         ),
       if (air.pm25 != null)
-        _Figure(label: 'PM2.5', value: air.pm25!.toStringAsFixed(0), unit: '\u00B5g/m\u00B3'),
+        _Figure(
+          label: 'PM2.5',
+          value: air.pm25!.toStringAsFixed(0),
+          unit: '\u00B5g/m\u00B3',
+        ),
       if (air.pm10 != null)
-        _Figure(label: 'PM10', value: air.pm10!.toStringAsFixed(0), unit: '\u00B5g/m\u00B3'),
+        _Figure(
+          label: 'PM10',
+          value: air.pm10!.toStringAsFixed(0),
+          unit: '\u00B5g/m\u00B3',
+        ),
     ];
 
     return DharaCard(
@@ -354,7 +366,8 @@ class AverageTreeCard extends ConsumerWidget {
     final mine = co2.myLivingTrees == 0
         ? 'Plant a tree and your own count starts here.'
         : 'Your ${co2.myLivingTrees == 1 ? 'living tree' : '${co2.myLivingTrees} living trees'}'
-            ' will take in about ${formatKg(co2.myKgPerYear)} a year once grown.';
+              ' will release about ${formatKg(co2.myOxygenKgPerYear)} of oxygen a year once grown, '
+              '${peopleOxygen(co2.myOxygenKgPerYear)}.';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +390,10 @@ class AverageTreeCard extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Center(
-                        child: Text('\u{1F333}', style: TextStyle(fontSize: 23)),
+                        child: Text(
+                          '\u{1F333}',
+                          style: TextStyle(fontSize: 23),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -386,8 +402,8 @@ class AverageTreeCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'An average tree takes in about '
-                            '${formatKg(co2.avgKgPerYear)} of CO\u2082 a year',
+                            'An average tree releases about '
+                            '${formatKg(co2.avgOxygenKgPerYear)} of oxygen a year',
                             style: const TextStyle(
                               fontSize: 14.5,
                               height: 1.3,
@@ -397,7 +413,9 @@ class AverageTreeCard extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'That is roughly ${co2.avgGramsPerDay.round()} g every day.',
+                            'That is ${peopleOxygen(co2.avgOxygenKgPerYear)}, '
+                            'made while it takes in about '
+                            '${formatKg(co2.avgKgPerYear)} of CO\u2082.',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -421,8 +439,9 @@ class AverageTreeCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Typical figures for fully grown trees, averaged over the '
-                  'species on Dhara. Young trees take in less while they grow.',
+                  'Estimates for fully grown trees, averaged over the species on '
+                  'Dhara (32 g of oxygen for every 44 g of CO\u2082 absorbed). '
+                  'Young trees take in less while they grow.',
                   style: TextStyle(
                     fontSize: 10.5,
                     height: 1.4,
@@ -439,7 +458,6 @@ class AverageTreeCard extends ConsumerWidget {
   }
 }
 
-
 /// Entry to the carbon footprint calculator, showing the latest saved month and
 /// whether it is going up or down.
 class FootprintCard extends ConsumerWidget {
@@ -453,8 +471,11 @@ class FootprintCard extends ConsumerWidget {
     final Widget body = history.isLoading && !history.hasValue
         ? const LoadingList(count: 1, height: 96)
         : entries.isEmpty
-            ? const _FootprintInvite()
-            : _FootprintSummary(latest: entries.first, previous: entries.length > 1 ? entries[1] : null);
+        ? const _FootprintInvite()
+        : _FootprintSummary(
+            latest: entries.first,
+            previous: entries.length > 1 ? entries[1] : null,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,12 +507,21 @@ class _FootprintInvite extends StatelessWidget {
               children: [
                 Text(
                   'Work out your footprint',
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.forest),
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.forest,
+                  ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'Your electricity, cooking gas and travel, in about a minute.',
-                  style: TextStyle(fontSize: 12, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.inkSoft),
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
@@ -534,19 +564,35 @@ class _FootprintSummary extends StatelessWidget {
               children: [
                 Text(
                   latest.label,
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.inkFaint),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.inkFaint,
+                  ),
                 ),
                 const SizedBox(height: 2),
-                Text.rich(TextSpan(children: [
+                Text.rich(
                   TextSpan(
-                    text: formatCo2(latest.monthKg),
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.forest),
+                    children: [
+                      TextSpan(
+                        text: formatCo2(latest.monthKg),
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.forest,
+                        ),
+                      ),
+                      const TextSpan(
+                        text: '  CO\u2082e',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
+                    ],
                   ),
-                  const TextSpan(
-                    text: '  CO\u2082e',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
-                  ),
-                ])),
+                ),
                 if (delta != null) ...[
                   const SizedBox(height: 4),
                   Row(
@@ -556,17 +602,25 @@ class _FootprintSummary extends StatelessWidget {
                         flat
                             ? Icons.trending_flat_rounded
                             : down
-                                ? Icons.trending_down_rounded
-                                : Icons.trending_up_rounded,
+                            ? Icons.trending_down_rounded
+                            : Icons.trending_up_rounded,
                         size: 16,
-                        color: flat ? AppColors.inkFaint : down ? AppColors.greenBright : AppColors.danger,
+                        color: flat
+                            ? AppColors.inkFaint
+                            : down
+                            ? AppColors.greenBright
+                            : AppColors.danger,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         flat
                             ? 'About the same as ${previous!.label}'
                             : '${delta.abs().round()}% ${down ? 'lower' : 'higher'} than ${previous!.label}',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.inkSoft,
+                        ),
                       ),
                     ],
                   ),

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { PAGE_SIZE, useList } from '../hooks';
 import { explainReasons, explainVerdict, formatDate, humanise, percent, shortId } from '../lib/format';
 import type { Tree, Verification } from '../lib/types';
+import { TreeHistory } from './TreeHistory';
 import { Empty, ErrorBox, PageHeader, Pager, PhotoButton, Pill, Spinner } from '../ui';
 
 const TREE_STATUSES = ['', 'pending_review', 'alive', 'at_risk', 'missed', 'dead', 'rejected'];
@@ -65,6 +66,7 @@ function TreeTable() {
                 <th scope="col">Planted</th>
                 <th scope="col">Owner</th>
                 <th scope="col">Photo</th>
+                <th scope="col">History</th>
               </tr>
             </thead>
             <tbody>
@@ -73,6 +75,7 @@ function TreeTable() {
                   <th scope="row">
                     {t.nickname || t.speciesName}
                     <div className="muted small">{t.nickname ? t.speciesName : t.addressLabel}</div>
+                    <div className="muted small mono">{t.lat.toFixed(6)}, {t.lng.toFixed(6)}</div>
                   </th>
                   <td>
                     <Pill value={t.status} />
@@ -83,6 +86,7 @@ function TreeTable() {
                   <td>{formatDate(t.plantedAt)}</td>
                   <td className="mono" title={t.ownerId}>{shortId(t.ownerId)}</td>
                   <td><PhotoButton fileId={t.plantPhotoFileId} label={`Photo of ${t.nickname || t.speciesName}`} /></td>
+                  <td><TreeHistory tree={t} /></td>
                 </tr>
               ))}
             </tbody>

@@ -193,3 +193,14 @@ tr:last-child > * { border-bottom: 0; }
   body { background: #fff; }
   section { margin-bottom: 1rem; }
 }
+
+/* Read-only tree history dialog */
+.dialog-wide { max-height: 90vh; overflow-y: auto; }
+.dialog-wide section .photo-large { max-height: 40vh; }
+.dialog-wide dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0.6rem 0 1rem; }
+.dialog-wide dt { color: var(--ink-soft); }
+.dialog-wide dd { margin: 0; }
+.dialog-wide article { margin-bottom: 1rem; }
+
+/* Every month is labelled, so the month ticks are a little smaller. */
+.chart .tick-month { font-size: 16px; }

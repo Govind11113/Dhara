@@ -2,18 +2,19 @@ import 'package:dhara/core/utils/tree_co2.dart';
 import 'package:dhara/data/models/tree.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Species sp(String code, int grams) => Species(code: code, name: code, co2PerYearGrams: grams);
+Species sp(String code, int grams) =>
+    Species(code: code, name: code, co2PerYearGrams: grams);
 
 Tree tree(String species, {TreeStatus status = TreeStatus.alive}) => Tree(
-      id: 't-$species-${status.name}',
-      ownerId: 'u',
-      speciesCode: species,
-      speciesName: species,
-      lat: 0,
-      lng: 0,
-      plantedAt: DateTime(2026, 1, 1),
-      status: status,
-    );
+  id: 't-$species-${status.name}',
+  ownerId: 'u',
+  speciesCode: species,
+  speciesName: species,
+  lat: 0,
+  lng: 0,
+  plantedAt: DateTime(2026, 1, 1),
+  status: status,
+);
 
 final table = [
   sp('neem', 21000),
@@ -33,15 +34,26 @@ void main() {
     // toward a number that describes no actual tree.
     test('leaves the catch-all species out of the average', () {
       final withOther = computeTreeCo2(table, const [])!;
-      final without = computeTreeCo2(table.where((s) => s.code != 'other').toList(), const [])!;
+      final without = computeTreeCo2(
+        table.where((s) => s.code != 'other').toList(),
+        const [],
+      )!;
       expect(withOther.avgKgPerYear, without.avgKgPerYear);
     });
 
     test('matches the seeded species table', () {
       final seeded = [
-        sp('neem', 21000), sp('peepal', 27000), sp('banyan', 29000), sp('mango', 20000),
-        sp('guava', 15000), sp('gulmohar', 18000), sp('ashoka', 14000), sp('jamun', 22000),
-        sp('bamboo', 30000), sp('coconut', 16000), sp('other', 15000),
+        sp('neem', 21000),
+        sp('peepal', 27000),
+        sp('banyan', 29000),
+        sp('mango', 20000),
+        sp('guava', 15000),
+        sp('gulmohar', 18000),
+        sp('ashoka', 14000),
+        sp('jamun', 22000),
+        sp('bamboo', 30000),
+        sp('coconut', 16000),
+        sp('other', 15000),
       ];
       final r = computeTreeCo2(seeded, const [])!;
       expect(r.avgKgPerYear, closeTo(21.2, 1e-9));
@@ -49,7 +61,10 @@ void main() {
     });
 
     test('ignores species with no figure', () {
-      final r = computeTreeCo2([sp('neem', 20000), sp('mystery', 0)], const [])!;
+      final r = computeTreeCo2([
+        sp('neem', 20000),
+        sp('mystery', 0),
+      ], const [])!;
       expect(r.avgKgPerYear, 20);
     });
 
@@ -62,13 +77,19 @@ void main() {
 
   group("the member's own trees", () {
     test('adds up each living tree by its own species', () {
-      final r = computeTreeCo2(table, [tree('neem'), tree('bamboo'), tree('neem')])!;
+      final r = computeTreeCo2(table, [
+        tree('neem'),
+        tree('bamboo'),
+        tree('neem'),
+      ])!;
       expect(r.myLivingTrees, 3);
       expect(r.myKgPerYear, closeTo(72, 1e-9)); // 21 + 30 + 21
     });
 
     test('counts a tree that needs a check-in, which is still alive', () {
-      final r = computeTreeCo2(table, [tree('neem', status: TreeStatus.atRisk)])!;
+      final r = computeTreeCo2(table, [
+        tree('neem', status: TreeStatus.atRisk),
+      ])!;
       expect(r.myLivingTrees, 1);
     });
 
@@ -130,6 +151,20 @@ void main() {
     test('zero and negatives read as zero', () {
       expect(formatCo2(0), '0 kg');
       expect(formatCo2(-5), '0 kg');
+    });
+  });
+
+  group('oxygen', () {
+    test('is 32 g for every 44 g of CO2', () {
+      final r = computeTreeCo2(table, const [])!;
+      expect(r.avgOxygenKgPerYear, closeTo(26.0 * 32 / 44, 1e-9));
+    });
+
+    test('puts oxygen in days of one person\'s breathing', () {
+      expect(peopleOxygen(0), 'no oxygen yet');
+      expect(peopleOxygen(0.3), 'less than a day of one person\'s oxygen');
+      expect(peopleOxygen(0.84), 'about 1 day of one person\'s oxygen');
+      expect(peopleOxygen(15.12), 'about 18 days of one person\'s oxygen');
     });
   });
 }

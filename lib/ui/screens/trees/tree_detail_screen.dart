@@ -14,6 +14,7 @@ import '../../../data/models/tree.dart';
 import '../../../state/trees_controller.dart';
 import '../../widgets/common.dart';
 import '../../widgets/tree_care_widgets.dart';
+import '../../widgets/tree_photo_history.dart';
 import 'trees_screen.dart';
 import 'verify_tree_screen.dart';
 
@@ -119,6 +120,11 @@ class TreeDetailScreen extends ConsumerWidget {
 
                     if (verifications.value case final rows?)
                       GrowthCard(points: growthPoints(rows)),
+
+                    TreePhotoHistory(
+                      tree: tree,
+                      checkIns: verifications.value ?? const [],
+                    ),
 
                     if (tree.isVerifiable) ...[
                       const SizedBox(height: 16),
@@ -508,7 +514,7 @@ class _VerificationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  DateFormat('MMMM yyyy').format(row.verifiedAt),
+                  DateFormat('d MMMM yyyy, h:mm a').format(row.verifiedAt.toLocal()),
                   style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,

@@ -100,11 +100,11 @@ describe('reportTables', () => {
 
   it('offers three tables with the headers a reader expects', () => {
     expect(tables.map((t) => t.key)).toEqual(['monthly', 'species', 'cities']);
-    expect(tables[0].headers).toEqual(['Month', 'Trees planted', 'Check-ins approved', 'New members', 'CO2 credited (kg)']);
+    expect(tables[0].headers).toEqual(['Month', 'Trees planted', 'Check-ins approved', 'New members', 'Oxygen released (kg)']);
   });
 
-  it('converts grams to kilograms for the CO2 column', () => {
-    expect(tables[0].rows).toEqual([['2026-09', 0, 1, 2, 1.8], ['2026-10', 2, 2, 1, 2.5]]);
+  it('converts CO2 grams to kilograms of oxygen for the oxygen column', () => {
+    expect(tables[0].rows).toEqual([['2026-09', 0, 1, 2, 1.3], ['2026-10', 2, 2, 1, 1.8]]);
   });
 
   it('every row has as many cells as there are headers', () => {

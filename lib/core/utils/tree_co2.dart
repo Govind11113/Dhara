@@ -22,6 +22,25 @@ class TreeCo2 {
   final int myLivingTrees;
 
   double get avgGramsPerDay => avgKgPerYear * 1000 / 365;
+
+  /// Oxygen released alongside that CO\u2082, from the photosynthesis ratio.
+  double get avgOxygenKgPerYear => avgKgPerYear * oxygenPerCo2;
+  double get myOxygenKgPerYear => myKgPerYear * oxygenPerCo2;
+}
+
+/// Grams of oxygen released per gram of CO\u2082 absorbed: 32 / 44.
+const oxygenPerCo2 = 32 / 44;
+
+/// An adult breathes roughly this much oxygen a day. A rounded textbook figure.
+const oxygenPerPersonDayKg = 0.84;
+
+/// Oxygen in everyday terms: "about 18 days of one person's oxygen".
+String peopleOxygen(double oxygenKg) {
+  if (oxygenKg <= 0) return 'no oxygen yet';
+  final days = oxygenKg / oxygenPerPersonDayKg;
+  if (days < 1) return 'less than a day of one person\'s oxygen';
+  final n = days.round();
+  return 'about $n ${n == 1 ? 'day' : 'days'} of one person\'s oxygen';
 }
 
 /// The catch-all entry is a placeholder for "I don't know what this is", so it

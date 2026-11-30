@@ -14,6 +14,7 @@ import '../../../state/leaderboard_controller.dart';
 import '../../../state/trees_controller.dart';
 import '../../widgets/climate_cards.dart';
 import '../../widgets/common.dart';
+import '../notifications/notifications_screen.dart';
 import 'dashboard_shell.dart';
 
 /// The landing tab: balance, what needs doing today, impact, and standing.
@@ -145,6 +146,7 @@ class _Header extends StatelessWidget {
               ),
               if (profile != null && profile!.streakCount > 0)
                 _StreakChip(count: profile!.streakCount),
+              const NotificationBell(),
             ],
           ),
           const SizedBox(height: 20),

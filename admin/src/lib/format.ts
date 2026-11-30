@@ -82,6 +82,27 @@ export function formatMass(grams: number | undefined | null): string {
   return `${text} t`;
 }
 
+/** Grams of oxygen released per gram of CO2 absorbed: 32 / 44 (photosynthesis). */
+export const OXYGEN_PER_CO2 = 32 / 44;
+
+/** One adult breathes roughly this much oxygen a day. A rounded textbook figure. */
+export const OXYGEN_PER_PERSON_DAY_G = 840;
+
+/** Oxygen released for a given amount of CO2 absorbed. An estimate, like its input. */
+export function oxygenFromCo2Grams(co2Grams: number | undefined | null): number {
+  if (typeof co2Grams !== 'number' || !Number.isFinite(co2Grams) || co2Grams <= 0) return 0;
+  return co2Grams * OXYGEN_PER_CO2;
+}
+
+/** Oxygen in everyday terms: "about 3 people's oxygen for a day". */
+export function formatPeopleDays(oxygenGrams: number | undefined | null): string {
+  if (typeof oxygenGrams !== 'number' || !Number.isFinite(oxygenGrams) || oxygenGrams <= 0) return '—';
+  const people = oxygenGrams / OXYGEN_PER_PERSON_DAY_G;
+  if (people < 0.5) return 'less than a person\'s oxygen for a day';
+  const n = Math.round(people);
+  return `about ${n.toLocaleString('en-IN')} ${n === 1 ? "person's" : "people's"} oxygen for a day`;
+}
+
 export function mapsUrl(lat: number | undefined, lng: number | undefined): string | null {
   if (typeof lat !== 'number' || typeof lng !== 'number') return null;
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;

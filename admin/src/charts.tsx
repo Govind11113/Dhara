@@ -58,11 +58,9 @@ export function MonthBars({
             <rect x={b.x} y={b.y} width={b.width} height={Math.max(b.height, 0)} rx="3" fill={color}>
               <title>{`${months[i]}: ${b.value}${unit ? ` ${unit}` : ''}`}</title>
             </rect>
-            {(months.length <= 6 || i % 2 === (months.length - 1) % 2) && (
-              <text x={b.x + b.width / 2} y={H + 24} textAnchor="middle" className="tick">
-                {monthLabel(months[i])}
-              </text>
-            )}
+            <text x={b.x + b.width / 2} y={H + 24} textAnchor="middle" className="tick tick-month">
+              {monthLabel(months[i])}
+            </text>
           </g>
         ))}
       </svg>

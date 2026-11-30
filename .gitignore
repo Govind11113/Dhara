@@ -24,3 +24,4 @@ dist/
 scripts/_sdkprobe.py
 # Widget Preview related
 .widget_preview/
+scripts/.random_trees_seed.*.json

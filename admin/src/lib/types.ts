@@ -111,6 +111,8 @@ export interface Tree extends Doc {
   vestingMonths?: number;
   creditsVested: number;
   plantedAt: string;
+  accuracyM?: number;
+  heightCm?: number;
   rejectReason?: string;
   aiVerdict?: string;
   aiConfidence?: number;
@@ -124,6 +126,7 @@ export interface Verification extends Doc {
   status: string;
   photoFileId?: string;
   distanceM: number;
+  heightCm?: number;
   creditsAwarded: number;
   rejectReason?: string;
   aiVerdict?: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { biggest, compactNumber, explainReasons, flagLabel, formatMass, explainVerdict, formatDate, humanise, mapsUrl, ms, percent, phashWarning, plural, share, shortId, timeAgo } from './format';
+import { biggest, compactNumber, formatPeopleDays, oxygenFromCo2Grams, explainReasons, flagLabel, formatMass, explainVerdict, formatDate, humanise, mapsUrl, ms, percent, phashWarning, plural, share, shortId, timeAgo } from './format';
 
 const now = new Date('2026-10-17T12:00:00.000Z');
 
@@ -236,5 +236,23 @@ describe('biggest', () => {
     expect(biggest({ mystery: 10 })).toBe('mystery · 100%');
     expect(biggest({ electricity: 0, air: 0 })).toBe('—');
     expect(biggest({})).toBe('—');
+  });
+});
+
+describe('oxygen', () => {
+  it('releases 32 g of oxygen for every 44 g of CO2 absorbed', () => {
+    expect(oxygenFromCo2Grams(44)).toBeCloseTo(32, 9);
+    expect(oxygenFromCo2Grams(0)).toBe(0);
+    expect(oxygenFromCo2Grams(-5)).toBe(0);
+    expect(oxygenFromCo2Grams(undefined)).toBe(0);
+    expect(oxygenFromCo2Grams(Number.NaN)).toBe(0);
+  });
+
+  it('puts oxygen in everyday terms', () => {
+    expect(formatPeopleDays(840)).toBe("about 1 person's oxygen for a day");
+    expect(formatPeopleDays(2520)).toBe("about 3 people's oxygen for a day");
+    expect(formatPeopleDays(100)).toBe("less than a person's oxygen for a day");
+    expect(formatPeopleDays(0)).toBe('—');
+    expect(formatPeopleDays(undefined)).toBe('—');
   });
 });

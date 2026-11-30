@@ -10,6 +10,7 @@ import '../../../state/items_controller.dart';
 import '../../../state/leaderboard_controller.dart';
 import '../../../state/rewards_controller.dart';
 import '../../../state/trees_controller.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rewards/rewards_screen.dart';
 import '../scan/scan_screen.dart';
@@ -52,7 +53,11 @@ class _DashboardShellState extends ConsumerState<DashboardShell> {
   static const _tabs = <_TabSpec>[
     _TabSpec('Home', Icons.home_rounded, Icons.home_outlined),
     _TabSpec('Trees', Icons.park_rounded, Icons.park_outlined),
-    _TabSpec('Scan', Icons.qr_code_scanner_rounded, Icons.qr_code_scanner_rounded),
+    _TabSpec(
+      'Scan',
+      Icons.qr_code_scanner_rounded,
+      Icons.qr_code_scanner_rounded,
+    ),
     _TabSpec('Rewards', Icons.redeem_rounded, Icons.redeem_outlined),
     _TabSpec('You', Icons.person_rounded, Icons.person_outline_rounded),
   ];
@@ -71,25 +76,30 @@ class _DashboardShellState extends ConsumerState<DashboardShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
-      child: Scaffold(
-        extendBody: true,
-        body: IndexedStack(
-          index: _index,
-          children: [
-            HomeScreen(onSeeAllTrees: () => _select(1), onScan: () => _select(2)),
-            const TreesScreen(),
-            // Told whether it is on screen: an IndexedStack builds every tab,
-            // and a scanner that was not told would run the camera (and act on
-            // any code in view) from the moment the app opened.
-            ScanScreen(active: _index == 2),
-            const RewardsScreen(),
-            const ProfileScreen(),
-          ],
-        ),
-        bottomNavigationBar: _BottomBar(
-          index: _index,
-          tabs: _tabs,
-          onSelect: _select,
+      child: NotificationHost(
+        child: Scaffold(
+          extendBody: true,
+          body: IndexedStack(
+            index: _index,
+            children: [
+              HomeScreen(
+                onSeeAllTrees: () => _select(1),
+                onScan: () => _select(2),
+              ),
+              const TreesScreen(),
+              // Told whether it is on screen: an IndexedStack builds every tab,
+              // and a scanner that was not told would run the camera (and act on
+              // any code in view) from the moment the app opened.
+              ScanScreen(active: _index == 2),
+              const RewardsScreen(),
+              const ProfileScreen(),
+            ],
+          ),
+          bottomNavigationBar: _BottomBar(
+            index: _index,
+            tabs: _tabs,
+            onSelect: _select,
+          ),
         ),
       ),
     );
@@ -175,7 +185,9 @@ class _BottomBar extends StatelessWidget {
                       duration: const Duration(milliseconds: 240),
                       style: TextStyle(
                         fontSize: selected ? 11 : 10.5,
-                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: selected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                         color: selected ? AppColors.lime : Colors.white54,
                       ),
                       child: Text(tab.label),

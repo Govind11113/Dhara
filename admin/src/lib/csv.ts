@@ -1,3 +1,4 @@
+import { oxygenFromCo2Grams } from './format';
 import type { Report } from './types';
 
 /**
@@ -40,8 +41,8 @@ export function reportTables(r: Report): CsvTable[] {
     {
       key: 'monthly',
       label: 'Monthly activity',
-      headers: ['Month', 'Trees planted', 'Check-ins approved', 'New members', 'CO2 credited (kg)'],
-      rows: r.series.map((s) => [s.month, s.treesPlanted, s.checkins, s.newMembers, kg(s.co2CreditedGrams)]),
+      headers: ['Month', 'Trees planted', 'Check-ins approved', 'New members', 'Oxygen released (kg)'],
+      rows: r.series.map((s) => [s.month, s.treesPlanted, s.checkins, s.newMembers, kg(oxygenFromCo2Grams(s.co2CreditedGrams))]),
     },
     {
       key: 'species',

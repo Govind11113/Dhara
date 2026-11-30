@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { InlineBar, MonthBars } from '../charts';
 import { api } from '../lib/appwrite';
 import { csvFilename, downloadCsv, reportTables, toCsv } from '../lib/csv';
-import { biggest, compactNumber, formatDate, formatMass, percent } from '../lib/format';
+import { biggest, compactNumber, formatDate, formatMass, formatPeopleDays, oxygenFromCo2Grams, percent } from '../lib/format';
 import type { Report as ReportData } from '../lib/types';
 import { Empty, ErrorBox, PageHeader, Spinner, useLoad } from '../ui';
 
@@ -76,7 +76,11 @@ export function Report() {
                 hint={r.totals.acceptedTrees ? `of ${r.totals.acceptedTrees} accepted trees` : 'no accepted trees yet'}
               />
               <Kpi label="Check-ins approved" value={compactNumber(r.totals.approvedCheckins)} />
-              <Kpi label="CO₂ credited" value={formatMass(r.totals.co2CreditedGrams)} hint="estimate, see note below" />
+              <Kpi
+                label="Oxygen released"
+                value={formatMass(oxygenFromCo2Grams(r.totals.co2CreditedGrams))}
+                hint={`${formatPeopleDays(oxygenFromCo2Grams(r.totals.co2CreditedGrams))} · estimate`}
+              />
               <Kpi label="Credits issued" value={compactNumber(r.totals.creditsIssued)} hint={`${compactNumber(r.totals.creditsSpent)} spent`} />
             </div>
           </section>
@@ -87,9 +91,9 @@ export function Report() {
               <MonthBars title="Trees planted" months={r.months} values={r.series.map((s) => s.treesPlanted)} unit="trees" />
               <MonthBars title="Check-ins approved" months={r.months} values={r.series.map((s) => s.checkins)} unit="check-ins" color="var(--info)" />
               <MonthBars
-                title="CO₂ credited (kg)"
+                title="Oxygen released (kg)"
                 months={r.months}
-                values={r.series.map((s) => Math.round(s.co2CreditedGrams / 100) / 10)}
+                values={r.series.map((s) => Math.round(oxygenFromCo2Grams(s.co2CreditedGrams) / 100) / 10)}
                 unit="kg"
                 color="#7a8f1a"
                 integer={false}
@@ -200,9 +204,11 @@ export function Report() {
             <h2 id="notes">How to read this</h2>
             <ul>
               <li>
-                <strong>CO₂ credited</strong> adds, for every approved check-in, one twelfth of that
-                species&apos; yearly absorption for a fully grown tree. It applies the full grown-tree rate to
-                young trees too, so it is an estimate that runs high while trees are small, not a measurement.
+                <strong>Oxygen released</strong> is worked out from the CO₂ the trees absorb. Every approved
+                check-in adds one twelfth of that species&apos; yearly absorption for a fully grown tree, and
+                32 g of oxygen is released for every 44 g of CO₂ absorbed. It applies the full grown-tree rate
+                to young trees too, so it is an estimate that runs high while trees are small, not a
+                measurement. &quot;People&apos;s oxygen for a day&quot; assumes an adult breathes about 840 g a day.
               </li>
               <li>
                 <strong>Survival rate</strong> is living trees as a share of trees that were accepted. Trees

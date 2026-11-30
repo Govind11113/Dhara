@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/env.dart';
 import '../core/services/appwrite.dart';
+import 'models/app_notification.dart';
 import 'models/footprint.dart';
 import 'models/item.dart';
 import 'models/profile.dart';
@@ -40,6 +41,26 @@ class Repository {
     );
     return res.documents;
   }
+
+  // --- Notifications -------------------------------------------------------
+
+  Future<List<AppNotification>> notifications(String userId, {int limit = 60}) async {
+    final docs = await _list(Col.notifications, [
+      Query.equal('userId', userId),
+      Query.orderDesc('createdAt'),
+      Query.limit(limit),
+    ]);
+    return docs.map((d) => AppNotification.fromMap(d.data)).toList();
+  }
+
+  /// Users hold update permission on their own notifications, so this does not
+  /// need the API function.
+  Future<void> markNotificationRead(String id) => _db.updateDocument(
+        databaseId: Env.databaseId,
+        collectionId: Col.notifications,
+        documentId: id,
+        data: {'isRead': true},
+      );
 
   // --- Trees ---------------------------------------------------------------
 

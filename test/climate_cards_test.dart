@@ -252,11 +252,13 @@ void main() {
           overrides: data(seeded, [tree('neem'), tree('bamboo')]));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // (21 + 30) / 2 = 25.5 -> "26 kg"; "other" is left out of the average.
-      expect(find.textContaining('26 kg of CO\u2082 a year'), findsOneWidget);
-      expect(find.textContaining('70 g every day'), findsOneWidget);
+      // (21 + 30) / 2 = 25.5 kg of CO2 -> x 32/44 = 18.5 kg of oxygen;
+      // "other" is left out of the average.
+      expect(find.textContaining('19 kg of oxygen a year'), findsOneWidget);
+      expect(find.textContaining('about 22 days of one person'), findsWidgets);
+      expect(find.textContaining('26 kg of CO\u2082'), findsOneWidget);
       expect(find.textContaining('2 living trees'), findsOneWidget);
-      expect(find.textContaining('51 kg a year'), findsOneWidget);
+      expect(find.textContaining('37 kg of oxygen a year'), findsOneWidget);
       expect(find.textContaining('Young trees take in less'), findsOneWidget);
       await finish(tester);
     });
@@ -264,7 +266,7 @@ void main() {
     testWidgets('singular wording for one tree', (tester) async {
       await show(tester, const AverageTreeCard(), overrides: data(seeded, [tree('neem')]));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('Your living tree will take in about 21 kg'), findsOneWidget);
+      expect(find.textContaining('Your living tree will release about 15 kg of oxygen'), findsOneWidget);
       await finish(tester);
     });
 

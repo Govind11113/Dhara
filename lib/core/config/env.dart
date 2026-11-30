@@ -27,6 +27,7 @@ class Col {
   static const feedback = 'feedback';
   static const footprints = 'footprints';
   static const appConfig = 'app_config';
+  static const notifications = 'notifications';
 }
 
 class Buckets {

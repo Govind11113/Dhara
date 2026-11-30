@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { api } from '../lib/appwrite';
-import { compactNumber, formatMass, ms, plural, share } from '../lib/format';
+import { compactNumber, formatMass, formatPeopleDays, ms, oxygenFromCo2Grams, plural, share } from '../lib/format';
 import type { Stats } from '../lib/types';
 import { ErrorBox, PageHeader, Spinner, useLoad } from '../ui';
 
@@ -66,9 +66,9 @@ export function Dashboard() {
                 hint={`${compactNumber(s.credits.spent)} spent${s.credits.approximate ? ' · approximate' : ''}`}
               />
               <Tile
-                label="CO₂ credited"
-                value={formatMass(s.co2.offsetGrams)}
-                hint={`species estimate${s.co2.approximate ? ' · approximate' : ''}`}
+                label="Oxygen released"
+                value={formatMass(oxygenFromCo2Grams(s.co2.offsetGrams))}
+                hint={`${formatPeopleDays(oxygenFromCo2Grams(s.co2.offsetGrams))} · estimate${s.co2.approximate ? ' · approximate' : ''}`}
               />
             </div>
           </section>
