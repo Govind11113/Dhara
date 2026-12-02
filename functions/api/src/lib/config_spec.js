@@ -32,6 +32,8 @@ export const CONFIG_SPEC = {
   'redeem.min_credits': { type: 'int', min: 1, max: 10000, label: 'Minimum redemption' },
   'redeem.daily_credit_cap': { type: 'int', min: 1, max: 100000, label: 'Daily redemption cap' },
   'redeem.require_electricity_verified': { type: 'bool', label: 'Bill credit needs a verified account' },
+
+  'referral.max_credits_users': { type: 'int', min: 0, max: 100, label: 'Paid referrals per member' },
 };
 
 /** What the UI is allowed to see about a key, minus the pattern internals. */

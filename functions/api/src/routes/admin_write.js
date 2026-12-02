@@ -3,7 +3,7 @@ import { COL, DB, Rejected, nowIso, num, str } from '../lib/context.js';
 import { ADMIN_LABEL, logAction } from '../lib/admin.js';
 import { award, notify, refund } from '../lib/ledger.js';
 import { CONFIG_SPEC, publicSpec, validateConfigValue } from '../lib/config_spec.js';
-import { computeStreak } from './tree.js';
+import { computeStreak, vestingReached } from './tree.js';
 
 /**
  * Admin write side. Every handler here runs behind the /admin/ gate in main.js
@@ -95,22 +95,28 @@ async function approveVerification({ databases, ver, config }) {
   const perVerification = num(species?.creditsPerVerification, num(config['tree.credits_per_verification'], 10));
   const co2 = Math.round(num(species?.co2PerYearGrams, 18000) / 12);
 
-  const result = await award(databases, {
-    userId: ver.userId,
-    delta: perVerification,
-    source: 'tree_verify',
-    refId: ver.$id,
-    // Same key verify() uses, so one tree earns once per month however it got
-    // approved.
-    idempotencyKey: `tree_verify:${ver.treeId}:${ver.monthKey}`,
-    note: `Check-in for ${tree.nickname || tree.speciesName} (approved)`,
-    stats: { co2OffsetGrams: co2 },
-    config,
-  });
+  // Vesting guard, same rule as verify(): a fully paid tree earns nothing more.
+  const vestingMonths = num(tree.vestingMonths, num(config['tree.vesting_months'], 12));
+  const vested = vestingReached(tree.verificationCount ?? 0, vestingMonths);
+
+  const result = vested
+    ? { applied: false, balance: 0, vested: true }
+    : await award(databases, {
+        userId: ver.userId,
+        delta: perVerification,
+        source: 'tree_verify',
+        refId: ver.$id,
+        // Same key verify() uses, so one tree earns once per month however it got
+        // approved.
+        idempotencyKey: `tree_verify:${ver.treeId}:${ver.monthKey}`,
+        note: `Check-in for ${tree.nickname || tree.speciesName} (approved)`,
+        stats: { co2OffsetGrams: co2 },
+        config,
+      });
 
   await databases.updateDocument(DB, COL.treeVerifications, ver.$id, {
     status: 'approved',
-    creditsAwarded: result.applied ? perVerification : ver.creditsAwarded ?? 0,
+    creditsAwarded: result.applied ? perVerification : vested ? 0 : ver.creditsAwarded ?? 0,
     rejectReason: '',
   });
 
@@ -155,6 +161,27 @@ async function approveVerification({ databases, ver, config }) {
       });
       if (b.applied) bonus = streak * 10;
     }
+  } else if (vested) {
+    // A vested check-in still counts for the tree: the schedule advances and
+    // an at-risk tree is marked healthy, but no credits change hands.
+    await databases.updateDocument(DB, COL.trees, tree.$id, {
+      verificationCount: (tree.verificationCount ?? 0) + 1,
+      lastVerifiedAt: ver.verifiedAt ?? nowIso(),
+      consecutiveMisses: 0,
+      status: ['at_risk', 'missed'].includes(tree.status) ? 'alive' : tree.status,
+    });
+
+    const when = new Date(ver.verifiedAt ?? Date.now());
+    streak = computeStreak(profile.lastVerifyAt, profile.streakCount ?? 0, when);
+    const lastIso =
+      !profile.lastVerifyAt || new Date(profile.lastVerifyAt) < when
+        ? when.toISOString()
+        : profile.lastVerifyAt;
+    await databases.updateDocument(DB, COL.profiles, ver.userId, {
+      streakCount: streak,
+      longestStreak: Math.max(streak, profile.longestStreak ?? 0),
+      lastVerifyAt: lastIso,
+    });
   }
 
   await notify(databases, {

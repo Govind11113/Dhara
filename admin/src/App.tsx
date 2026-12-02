@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './auth';
 import { Audit } from './pages/Audit';
 import { AiConfig } from './pages/AiConfig';
 import { Dashboard } from './pages/Dashboard';
+import { Engagement } from './pages/Engagement';
 import { Feedback } from './pages/Feedback';
 import { Flags } from './pages/Flags';
 import { Login } from './pages/Login';
@@ -77,6 +78,7 @@ function Gate() {
             <Route path="/queue" element={<Queue />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/report" element={<Report />} />
+            <Route path="/engagement" element={<Engagement />} />
             <Route path="/users" element={<Users />} />
             <Route path="/trees" element={<Trees />} />
             <Route path="/feedback" element={<Feedback />} />

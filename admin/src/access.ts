@@ -19,6 +19,7 @@ const ADMIN_NAV: readonly NavItem[] = [
   { to: '/queue', label: 'Review queue' },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/report', label: 'Impact report' },
+  { to: '/engagement', label: 'Engagement' },
   { to: '/users', label: 'Members' },
   { to: '/trees', label: 'Trees' },
   PLANTING,

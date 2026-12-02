@@ -292,3 +292,53 @@ export interface PlantingPage {
   requests: PlantingRequest[];
   nextCursor: string | null;
 }
+
+// ---------------------------------------------------------------------------
+// Engagement analytics
+// ---------------------------------------------------------------------------
+
+export interface FeatureUsageStat {
+  users: number;
+  rate: number;
+}
+
+export interface EngagementCredits {
+  total: number;
+  median: number;
+  top10PctShare: number;
+  gini: number;
+  bySource: Record<string, number>;
+}
+
+export interface MonthlyEngagementPoint {
+  month: string;
+  newUsers: number;
+  activeUsers: number;
+  creditsIssued: number;
+  verificationsApproved: number;
+}
+
+export interface EngagementData {
+  users: { total: number; active30d: number; active30dRate: number };
+  engagementScore: {
+    avg: number;
+    /** Count of users at each score value 0–5 (index = score). */
+    distribution: number[];
+  };
+  featureUsage: {
+    treeTracking: FeatureUsageStat;
+    packagingReturn: FeatureUsageStat;
+    carbonFootprint: FeatureUsageStat;
+    creditRedemption: FeatureUsageStat;
+    streakActive: FeatureUsageStat;
+  };
+  credits: EngagementCredits;
+  retention: {
+    usersWithStreak3: number;
+    usersWithStreak6: number;
+    usersWithStreak12: number;
+  };
+  monthly: MonthlyEngagementPoint[];
+  sampledProfiles: number;
+  approximate: boolean;
+}

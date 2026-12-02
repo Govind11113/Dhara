@@ -911,6 +911,7 @@ export const CONFIG_SEED = [
   ['redeem.min_credits', '50', 'int', 'Minimum credits per redemption'],
   ['redeem.daily_credit_cap', '500', 'int', 'Max credits redeemable per user per day'],
   ['redeem.require_electricity_verified', 'true', 'bool', 'Bill offsets need a verified consumer number'],
+  ['referral.max_credits_users', '10', 'int', 'Paid referrals per member; further invites earn nothing'],
   ['xp.per_credit', '1', 'int', 'XP granted per credit earned'],
   ['xp.level_curve', '[0,100,250,500,900,1500,2400,3600,5200,7200,9800]', 'json', 'Cumulative XP required per level'],
 ];
@@ -950,9 +951,11 @@ export const BADGES_SEED = [
   ['bottle_saver', 'Bottle Saver', 'Returned ten items for recycling', '♻️', 'bronze', 'bottles_returned', 10, 20, 70],
   ['waste_warrior', 'Waste Warrior', 'Returned one hundred items', '🗑️', 'silver', 'bottles_returned', 100, 150, 80],
   ['circular_hero', 'Circular Hero', 'Returned five hundred items', '🌍', 'gold', 'bottles_returned', 500, 600, 90],
-  ['streak_3', 'On a Roll', 'Three months in a row', '🔥', 'bronze', 'streak', 3, 30, 100],
-  ['streak_6', 'Half Year Strong', 'Six months in a row', '💪', 'silver', 'streak', 6, 80, 110],
-  ['streak_12', 'Year of Green', 'Twelve months in a row', '🎖️', 'gold', 'streak', 12, 250, 120],
+  // Streak badges are recognition-only: the streak_bonus payout (30/60/120)
+  // is the single streak payment. Paying both inflated lifetime credits.
+  ['streak_3', 'On a Roll', 'Three months in a row', '🔥', 'bronze', 'streak', 3, 0, 100],
+  ['streak_6', 'Half Year Strong', 'Six months in a row', '💪', 'silver', 'streak', 6, 0, 110],
+  ['streak_12', 'Year of Green', 'Twelve months in a row', '🎖️', 'gold', 'streak', 12, 0, 120],
   ['credits_500', 'Green Saver', 'Earned 500 lifetime credits', '💚', 'bronze', 'credits_lifetime', 500, 25, 130],
   ['credits_5000', 'Green Tycoon', 'Earned 5000 lifetime credits', '💎', 'gold', 'credits_lifetime', 5000, 300, 140],
   ['referrer_5', 'Community Builder', 'Five friends joined through you', '🤝', 'silver', 'referrals', 5, 100, 150],

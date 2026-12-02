@@ -488,12 +488,18 @@ export async function verify({ databases, storage, user, body, config, log }) {
     num(config['tree.credits_per_verification'], 10),
   );
 
+  // Vesting: after the vesting period the tree is fully paid out. The check-in
+  // still counts (the schedule advances, streaks stay alive), but no further
+  // tree_verify credits are minted. Before this guard a tree earned forever.
+  const vestingMonths = num(tree.vestingMonths, num(config['tree.vesting_months'], 12));
+  const vested = vestingReached(tree.verificationCount ?? 0, vestingMonths);
+
   const needsReview =
     screen.reasons.length > 0 ||
     (await isLowTrust(databases, user.$id, config));
 
   const status = needsReview ? 'manual_review' : 'approved';
-  const creditsAwarded = needsReview ? 0 : perVerification;
+  const creditsAwarded = needsReview || vested ? 0 : perVerification;
 
   let record;
   try {
@@ -568,18 +574,20 @@ export async function verify({ databases, storage, user, body, config, log }) {
 
     const co2 = Math.round(num(species?.co2PerYearGrams, 18000) / 12);
 
-    const result = await award(databases, {
-      userId: user.$id,
-      delta: perVerification,
-      source: 'tree_verify',
-      refId: record.$id,
-      // Month key makes this exactly-once per tree per month.
-      idempotencyKey: `tree_verify:${treeId}:${key}`,
-      note: `Check-in for ${tree.nickname || tree.speciesName}`,
-      stats: { co2OffsetGrams: co2 },
-      config,
-    });
-    balance = result.balance;
+    if (!vested) {
+      const result = await award(databases, {
+        userId: user.$id,
+        delta: perVerification,
+        source: 'tree_verify',
+        refId: record.$id,
+        // Month key makes this exactly-once per tree per month.
+        idempotencyKey: `tree_verify:${treeId}:${key}`,
+        note: `Check-in for ${tree.nickname || tree.speciesName}`,
+        stats: { co2OffsetGrams: co2 },
+        config,
+      });
+      balance = result.balance;
+    }
 
     await databases.updateDocument(DB, COL.profiles, user.$id, {
       streakCount: streak,
@@ -606,10 +614,16 @@ export async function verify({ databases, storage, user, body, config, log }) {
 
   await notify(databases, {
     userId: user.$id,
-    title: needsReview ? 'Check-in under review' : `+${creditsAwarded} credits`,
+    title: needsReview
+      ? 'Check-in under review'
+      : vested
+        ? 'Check-in recorded'
+        : `+${creditsAwarded} credits`,
     body: needsReview
       ? 'We will confirm this check-in within 48 hours.'
-      : `${tree.nickname || tree.speciesName} is looking good. Next check-in ${nextOpen.toDateString()}.`,
+      : vested
+        ? `${tree.nickname || tree.speciesName} is fully vested. Thanks for keeping it going.`
+        : `${tree.nickname || tree.speciesName} is looking good. Next check-in ${nextOpen.toDateString()}.`,
     type: 'verify_result',
     refId: treeId,
   });
@@ -621,11 +635,25 @@ export async function verify({ databases, storage, user, body, config, log }) {
     streak,
     balance,
     needsReview,
+    vested,
     reasons: screen.reasons,
     distanceM: Math.round(distance),
     vestedCount: verificationCount,
-    vestingMonths: tree.vestingMonths ?? 12,
+    vestingMonths,
   };
+}
+
+/**
+ * True when a tree has completed its vesting period and must earn no further
+ * check-in credits. `verificationCount` counts approved check-ins; the last
+ * vested check-in is the one that reaches [vestingMonths], so a tree at
+ * [vestingMonths] has already been paid in full.
+ */
+export function vestingReached(verificationCount, vestingMonths) {
+  const done = Math.trunc(Number(verificationCount ?? 0));
+  const months = Math.trunc(Number(vestingMonths ?? 12));
+  if (!Number.isFinite(done) || !Number.isFinite(months)) return false;
+  return months > 0 && done >= months;
 }
 
 /** Consecutive calendar months, tolerating a same-month repeat. */

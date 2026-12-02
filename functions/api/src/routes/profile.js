@@ -1,5 +1,5 @@
 import { ID, Query, Permission, Role } from 'node-appwrite';
-import { COL, DB, Rejected, nowIso, str } from '../lib/context.js';
+import { COL, DB, Rejected, nowIso, num, str } from '../lib/context.js';
 import { award } from '../lib/ledger.js';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -92,16 +92,41 @@ export async function bootstrap({ databases, user, body, config }) {
         await databases.updateDocument(DB, COL.profiles, user.$id, {
           referredBy: inviter.$id,
         });
-        await award(databases, {
-          userId: inviter.$id,
-          delta: 25,
-          source: 'referral',
-          refId: user.$id,
-          // One bonus per invited user, forever.
-          idempotencyKey: `referral:${inviter.$id}:${user.$id}`,
-          note: `Referred ${name}`,
-          config,
-        });
+
+        // Cap: only the first N invites pay. Every invite used to pay 25
+        // credits with no ceiling, which made fake accounts profitable. The
+        // referredBy link is still recorded, so attribution survives; only
+        // the money stops.
+        const cap = num(config['referral.max_credits_users'], 10);
+        if (cap > 0) {
+          const paid = await databases.listDocuments(DB, COL.creditLedger, [
+            Query.equal('userId', inviter.$id),
+            Query.equal('source', 'referral'),
+            Query.limit(1),
+          ]);
+          if ((paid.total ?? paid.documents.length) >= cap) {
+            await award(databases, {
+              userId: inviter.$id,
+              delta: 0,
+              source: 'referral',
+              refId: user.$id,
+              idempotencyKey: `referral:${inviter.$id}:${user.$id}`,
+              note: `Referred ${name} (cap reached, no credits)`,
+              config,
+            }).catch(() => {});
+          } else {
+            await award(databases, {
+              userId: inviter.$id,
+              delta: 25,
+              source: 'referral',
+              refId: user.$id,
+              // One bonus per invited user, forever.
+              idempotencyKey: `referral:${inviter.$id}:${user.$id}`,
+              note: `Referred ${name}`,
+              config,
+            });
+          }
+        }
       }
     } catch (e) {
       console.error('referral failed', e.message);

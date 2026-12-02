@@ -245,6 +245,20 @@ test('approving a check-in pays the species rate and advances the tree', async (
   assert.ok(db.cols.profiles.get('u1').co2OffsetGrams > 0);
 });
 
+test('approving a check-in on a vested tree pays nothing but still counts', async () => {
+  const db = fakeDb(verifySeed({ tree: { verificationCount: 12, vestingMonths: 12, status: 'at_risk' } }));
+  const out = await decide(db, { kind: 'verification', id: 'v1', decision: 'approve' });
+
+  assert.equal(out.credits, 0);
+  assert.equal(ledger(db).length, 0);
+  assert.equal(db.cols.tree_verifications.get('v1').creditsAwarded, 0);
+  // The tree still advances: schedule, health and counter, but no credits.
+  assert.equal(db.cols.trees.get('t1').verificationCount, 13);
+  assert.equal(db.cols.trees.get('t1').creditsVested, 0);
+  assert.equal(db.cols.trees.get('t1').status, 'alive');
+  assert.equal(db.cols.profiles.get('u1').creditsAvailable, 0);
+});
+
 test('approving a check-in twice pays and counts once', async () => {
   const db = fakeDb(verifySeed());
   await decide(db, { kind: 'verification', id: 'v1', decision: 'approve' });
