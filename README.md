@@ -1,20 +1,23 @@
-# dhara
+# Dhara
 
-A new Flutter project.
+Flutter app for our college research project "Act for Earth, Earn for
+Impact" (Aavishkar 2026-27). The idea: students earn green credits for
+verified actions like planting trees and returning packaging, and those
+credits turn into real rewards.
 
-## Getting Started
+Built with Flutter + Appwrite (auth, database, functions). There's also a
+small web dashboard under `admin/` for the partner NGO and admins, and the
+poster files from the zonal round are in the repo root.
 
-This project is a starting point for a Flutter application.
+## Run it
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+You'll need your own Appwrite project values — copy `.env.example` and fill
+them in first.
 
 ## Planting requests (partner NGO)
 
